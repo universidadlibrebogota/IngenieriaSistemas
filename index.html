@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingeniería de Sistemas Unilibre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400..800&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: académica y cercana, con la energía tecnológica del video de los estudiantes
+   IDEA: una sustentación animada, como una consola que va encendiendo ideas
+   PICTURE: el escudo de Unilibre en 3D con anillos orbitando; esfera de red neuronal al cierre
+   COLOUR and TYPE: azul noche, cian/ámbar/verde por pregunta, rojo Unilibre; Sora + Manrope + JetBrains Mono
+   LAYOUT: escenario 1920x1080 escalado, ruta arriba, subtítulo abajo, un clic avanza */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-family:'Manrope',system-ui,sans-serif}
+#view{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:0 0;overflow:hidden;background:#0A1628;--c:#38BDF8;cursor:pointer}
+#net{position:absolute;inset:0;width:1920px;height:1080px}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.g1{width:900px;height:900px;right:-200px;top:-300px;background:radial-gradient(circle,#17407A,transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+.g2{width:700px;height:700px;left:-250px;bottom:-300px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),transparent 70%);animation:drift 22s ease-in-out infinite alternate-reverse;transition:background 1s}
+@keyframes drift{to{translate:120px 80px}}
+.floorbox{position:absolute;left:0;right:0;bottom:0;height:520px;perspective:520px;pointer-events:none;transition:opacity 1s;opacity:.35;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+#stage[data-k="0"] .floorbox,#stage[data-k="8"] .floorbox,#stage[data-k="9"] .floorbox{opacity:1}
+.floor{position:absolute;left:-60%;width:220%;height:1400px;bottom:-560px;transform:rotateX(72deg);background-image:linear-gradient(color-mix(in srgb,var(--c) 45%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent) 2px,transparent 2px);background-size:90px 90px;animation:floor 3.2s linear infinite}
+@keyframes floor{to{background-position:0 90px}}
+.scan{position:absolute;left:0;right:0;height:220px;top:-240px;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 10%,transparent),transparent);animation:scan 7s linear infinite;pointer-events:none}
+@keyframes scan{to{top:1100px}}
+
+/* header */
+.hdr{position:absolute;left:128px;right:128px;top:56px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.crumb{font:400 24px 'JetBrains Mono',monospace;color:#8299B8;white-space:nowrap}
+.crumb b{display:inline-block;width:12px;height:26px;background:var(--c);vertical-align:-4px;margin-left:4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.right{display:flex;align-items:center;gap:28px}
+.prog{display:flex;gap:12px}
+.seg{width:120px;height:6px;border-radius:3px;background:#1C2F4E;overflow:hidden}
+.seg i{display:block;height:100%;width:0;border-radius:3px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.seg:nth-child(1) i{background:#38BDF8}.seg:nth-child(2) i{background:#FBBF24}.seg:nth-child(3) i{background:#4ADE80}
+.seg.done i{width:100%;opacity:.45}.seg.act i{width:100%;opacity:1;box-shadow:0 0 14px currentColor}
+.count{font:500 24px 'JetBrains Mono',monospace;color:#8299B8}
+.count em{font-style:normal;color:#EEF3FA}
+
+/* slides */
+.slide{position:absolute;inset:0;padding:176px 128px 0;perspective:1600px;visibility:hidden;opacity:0;transition:opacity .6s,visibility 0s .6s,transform .8s cubic-bezier(.2,.8,.2,1),filter .6s;transform:scale(1.04);filter:blur(6px)}
+.slide.on{visibility:visible;opacity:1;transition:opacity .6s,visibility 0s,transform .9s cubic-bezier(.2,.8,.2,1),filter .6s;transform:none;filter:none}
+.slide.out{transform:scale(.94) translateY(-20px)}
+.in{opacity:0}
+.slide.on .in{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 120ms + 250ms)}
+@keyframes rise{from{opacity:0;transform:translateY(46px) rotateX(28deg);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.slide.on .flip{animation-name:flip}
+@keyframes flip{from{opacity:0;transform:rotateY(-80deg) translateZ(-120px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.w>span{display:inline-block;transform:translateY(110%)}
+.slide.on .w>span{animation:wup .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--w) * 55ms + var(--b,150ms))}
+@keyframes wup{to{transform:none}}
+.eyebrow{font:500 24px 'Sora',sans-serif;color:var(--c);margin-bottom:14px}
+.title{font:700 64px/1.08 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-.5px}
+.uline{height:6px;width:170px;border-radius:3px;background:var(--c);margin-top:20px;transform-origin:left;transform:scaleX(0);box-shadow:0 0 18px var(--c)}
+.slide.on .uline{animation:grow .9s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* cards */
+.grid{display:grid;gap:26px;margin-top:44px}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;height:100%;background:linear-gradient(160deg,#132A4D,#0D1E39);border:2px solid #22406A;border-radius:20px;padding:28px 32px;transform-style:preserve-3d;transition:transform .25s ease-out,border-color .4s,box-shadow .4s;animation:bob 6s ease-in-out infinite;animation-delay:calc(var(--d,0) * -1.3s)}
+@keyframes bob{50%{translate:0 -9px}}
+.card::before{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a),transparent 0 68%,var(--c) 84%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;animation-delay:calc(var(--d,0) * -.8s);opacity:.9}
+@keyframes spin{to{--a:360deg}}
+.card:hover{border-color:var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 30%,transparent)}
+.card.hot{border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 36px color-mix(in srgb,var(--c) 25%,transparent)}
+.ch{display:flex;align-items:center;gap:16px;transform:translateZ(30px)}
+.ic{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);animation:pulse 3s ease-in-out infinite;animation-delay:calc(var(--d,0) * -.6s)}
+.ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 0%,transparent),0 0 24px color-mix(in srgb,var(--c) 45%,transparent)}}
+.card h3{font:600 34px/1.15 'Sora',sans-serif;color:#EEF3FA}
+.card p{font-size:26px;line-height:1.45;margin-top:12px;transform:translateZ(18px)}
+.card ul{list-style:none;margin-top:18px}
+.card li{font-size:28px;line-height:1.4;padding:8px 0 8px 34px;position:relative;opacity:0}
+.card li::before{content:'';position:absolute;left:4px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.slide.on .card li{animation:lin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--l) * 160ms + 900ms)}
+@keyframes lin{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+
+/* caption */
+.cap{position:absolute;left:50%;bottom:62px;width:1520px;margin-left:-760px;background:rgba(2,8,18,.86);border:1px solid #1C3355;border-radius:16px;padding:22px 44px;text-align:center;font-size:30px;line-height:1.42;color:#F3F6FA;opacity:0;backdrop-filter:blur(6px)}
+.slide.on .cap{animation:capin .6s 1s both}
+@keyframes capin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.cap .cw{opacity:.12;transition:opacity .35s}
+.cap .cw.lit{opacity:1}
+
+/* cover */
+.hero{position:absolute;inset:0}
+.shieldwrap{position:absolute;left:150px;top:200px;width:660px;height:660px;transform-style:preserve-3d;perspective:1400px}
+.slide.on .shieldwrap{animation:shIn 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shIn{from{opacity:0;transform:scale(.4) rotateY(-140deg);filter:blur(18px)}to{opacity:1;transform:none;filter:none}}
+.halo{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(226,6,19,.55),rgba(56,189,248,.18) 45%,transparent 68%);filter:blur(30px);animation:halo 4s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.12);opacity:.75}}
+.gyro{position:absolute;inset:0;transform-style:preserve-3d;animation:wob 9s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotateY(-14deg) rotateX(6deg)}50%{transform:rotateY(14deg) rotateX(-6deg)}}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;transform-style:preserve-3d}
+.r1{width:760px;height:760px;margin:-380px;border:3px solid rgba(56,189,248,.55);border-top-color:#7DD3FC;border-left-color:transparent;box-shadow:0 0 30px rgba(56,189,248,.35);animation:o1 11s linear infinite}
+.r2{width:860px;height:860px;margin:-430px;border:2px dashed rgba(251,191,36,.5);animation:o2 16s linear infinite}
+.r3{width:700px;height:700px;margin:-350px;border:3px solid rgba(74,222,128,.45);border-right-color:transparent;border-bottom-color:#86EFAC;animation:o3 13s linear infinite}
+@keyframes o1{from{transform:rotateX(74deg) rotateZ(0)}to{transform:rotateX(74deg) rotateZ(360deg)}}
+@keyframes o2{from{transform:rotateY(72deg) rotateZ(0)}to{transform:rotateY(72deg) rotateZ(-360deg)}}
+@keyframes o3{from{transform:rotateX(58deg) rotateY(-38deg) rotateZ(0)}to{transform:rotateX(58deg) rotateY(-38deg) rotateZ(360deg)}}
+.r1 i,.r3 i{position:absolute;width:18px;height:18px;border-radius:50%;left:50%;top:-10px;margin-left:-9px;background:#E0F2FE;box-shadow:0 0 18px 6px #38BDF8}
+.r3 i{background:#DCFCE7;box-shadow:0 0 18px 6px #4ADE80;top:auto;bottom:-10px}
+.shield{position:absolute;inset:60px;transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -18px}}
+.shield img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 34px rgba(226,6,19,.6)) drop-shadow(0 40px 50px rgba(0,0,0,.55));animation:glowp 4s ease-in-out infinite}
+@keyframes glowp{50%{filter:drop-shadow(0 0 60px rgba(226,6,19,.85)) drop-shadow(0 40px 50px rgba(0,0,0,.55))}}
+.shine{position:absolute;inset:0;-webkit-mask:url(escudo.png) center/contain no-repeat;mask:url(escudo.png) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%) no-repeat;background-size:300% 100%;animation:sweep 4.5s ease-in-out infinite 1.6s}
+@keyframes sweep{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+.base{position:absolute;left:50%;bottom:-70px;width:620px;height:120px;margin-left:-310px;border-radius:50%;background:radial-gradient(ellipse,rgba(56,189,248,.45),transparent 70%);filter:blur(8px);animation:halo 4s ease-in-out infinite}
+.htext{position:absolute;left:900px;top:205px;width:900px}
+.tag{display:inline-block;font:400 24px 'JetBrains Mono',monospace;color:#4ADE80;border:2px solid #2F8F5B;border-radius:999px;padding:8px 22px;box-shadow:0 0 22px rgba(74,222,128,.2)}
+.h1{font:800 84px/1.04 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-1.5px;margin-top:30px}
+.sub{font-size:32px;line-height:1.4;margin-top:28px;max-width:860px}
+.who{display:inline-flex;align-items:center;gap:14px;margin-top:34px;font-size:26px;color:#EEF3FA;background:#0F2240;border:2px solid #24406A;border-radius:999px;padding:12px 28px}
+.who i{width:12px;height:12px;border-radius:50%;background:#E20613;box-shadow:0 0 12px #E20613;animation:blink 1.6s steps(1) infinite}
+
+/* statement */
+.quote{font:600 66px/1.2 'Sora',sans-serif;color:#EEF3FA;max-width:1560px;margin-top:70px}
+.caret{display:inline-block;width:6px;height:62px;background:var(--c);margin-left:10px;vertical-align:-8px;animation:blink 1s steps(1) infinite}
+.chips{display:flex;gap:32px;margin-top:72px}.chips>div{flex:1}
+.chip{display:flex;align-items:center;gap:22px;border:3px solid var(--k);background:linear-gradient(160deg,#14305A,#0D1E39);border-radius:28px;padding:34px 40px;font:700 44px/1.15 'Sora',sans-serif;color:#EEF3FA;box-shadow:0 0 44px color-mix(in srgb,var(--k) 40%,transparent),inset 0 0 30px color-mix(in srgb,var(--k) 12%,transparent);animation:bob 5s ease-in-out infinite;animation-delay:calc(var(--d) * -1.5s)}
+.chip b{font:600 52px 'JetBrains Mono',monospace;color:var(--k);text-shadow:0 0 20px var(--k)}
+.chip i{width:16px;height:16px;flex:none;border-radius:50%;background:var(--k);box-shadow:0 0 12px var(--k);animation:blink 1.4s steps(1) infinite;animation-delay:calc(var(--d) * .3s)}
+
+/* comunicar */
+.eq{display:flex;gap:6px;align-items:flex-end;height:34px;margin-left:auto}
+.eq span{width:7px;border-radius:3px;background:var(--c);animation:eq 1s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}.eq span:nth-child(5){animation-delay:-.45s}
+@keyframes eq{0%,100%{height:8px}50%{height:34px}}
+.typing{margin-left:auto;font:500 26px 'JetBrains Mono',monospace;color:var(--c)}
+.typing::after{content:'|';animation:blink 1s steps(1) infinite}
+.callout{margin-top:28px;border-left:6px solid var(--c);background:linear-gradient(90deg,#123059,#0F2240 70%);border-radius:14px;padding:20px 32px;font:600 30px/1.35 'Sora',sans-serif;color:#EEF3FA}
+
+/* IA rows */
+.rows{display:flex;flex-direction:column;gap:20px;margin-top:40px;position:relative}
+.row{display:grid;grid-template-columns:240px 520px 120px 1fr;gap:28px;align-items:center;background:linear-gradient(160deg,#132A4D,#0D1E39);border:2px solid #22406A;border-radius:20px;padding:24px 36px;position:relative;overflow:hidden}
+.row::after{content:'';position:absolute;top:0;bottom:0;width:240px;left:-260px;background:linear-gradient(90deg,transparent,rgba(251,191,36,.12),transparent);animation:pass 5s linear infinite;animation-delay:calc(var(--d) * .9s + 2s)}
+@keyframes pass{to{left:110%}}
+.rl{font:600 30px/1.2 'Sora',sans-serif;color:#FBBF24}
+.old{font-size:30px;color:#A9BBD3}
+.old span{position:relative;white-space:nowrap}
+.old span::after{content:'';position:absolute;left:-6px;right:-6px;top:52%;height:3px;border-radius:2px;background:rgba(248,113,113,.6);transform:scaleX(0);transform-origin:left}
+.slide.on .old span::after{animation:grow .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) * 350ms + 1100ms)}
+.chev{display:flex;gap:4px}
+.chev svg{width:34px;height:34px;fill:none;stroke:#FBBF24;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;animation:chev 1.4s ease-in-out infinite}
+.chev svg:nth-child(2){animation-delay:.2s}.chev svg:nth-child(3){animation-delay:.4s}
+@keyframes chev{0%,100%{opacity:.15}50%{opacity:1}}
+.new{font:600 34px/1.3 'Sora',sans-serif;color:#EEF3FA;opacity:0}
+.slide.on .new{animation:blurin .7s both;animation-delay:calc(var(--d) * 350ms + 1450ms)}
+@keyframes blurin{from{opacity:0;filter:blur(12px);transform:translateX(-20px)}to{opacity:1;filter:none;transform:none}}
+.lead{font:600 38px/1.3 'Sora',sans-serif;color:#EEF3FA;margin-top:34px}
+.lead span{color:var(--c)}
+
+/* bridges */
+.map{position:relative;width:1664px;height:470px;margin-top:36px}
+.map svg.lines{position:absolute;inset:0;width:1664px;height:470px;overflow:visible}
+.lines path{fill:none;stroke:#2F5687;stroke-width:3;stroke-dasharray:10 12;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}
+.lines path.hl{stroke:#4ADE80;filter:drop-shadow(0 0 6px #4ADE80)}
+.lines circle{fill:#86EFAC}
+.hub{position:absolute;left:592px;top:140px;width:480px;height:190px;border-radius:24px;background:linear-gradient(160deg,#1A3460,#10264A);border:2px solid #E20613;box-shadow:0 0 50px rgba(226,6,19,.35);display:flex;align-items:center;justify-content:center;gap:22px}
+.hub img{width:110px;height:110px;filter:drop-shadow(0 0 14px rgba(226,6,19,.6))}
+.hub p{font:700 36px/1.15 'Sora',sans-serif;color:#EEF3FA}
+.hub::before,.hub::after{content:'';position:absolute;inset:-2px;border-radius:26px;border:2px solid #E20613;animation:ripple 2.6s ease-out infinite;opacity:0}
+.hub::after{animation-delay:1.3s}
+@keyframes ripple{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35,1.6)}}
+.node{position:absolute;width:500px}
+.node .card{transition:opacity .5s,transform .5s,border-color .5s,box-shadow .5s,filter .5s}
+.map.focus .node .card{opacity:.3;filter:grayscale(.6) blur(1px)}
+.map.focus .node.seen .card{opacity:.6;filter:none}
+.map.focus .node.cur .card{opacity:1;filter:none;border-color:#4ADE80;box-shadow:0 0 50px rgba(74,222,128,.4);transform:scale(1.05)}
+.hint{position:absolute;right:0;bottom:-58px;font:400 24px 'JetBrains Mono',monospace;color:#5F7798}
+
+/* close */
+.close{font:800 96px/1.04 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-1.5px;width:1000px;margin-top:40px}
+.thanks{font-size:34px;line-height:1.4;margin-top:30px;width:960px}
+.logo{display:inline-block;margin-top:44px;background:#F3F5F8;border-radius:22px;padding:16px 30px;box-shadow:0 0 40px rgba(226,6,19,.25)}
+.logo img{display:block;width:330px;height:110px;object-fit:contain}
+#orb{position:absolute;left:1150px;top:190px;width:660px;height:660px}
+
+
+/* despedida */
+.bye{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.ripples{position:absolute;left:50%;top:50%;width:0;height:0}
+.ripples i{position:absolute;left:-200px;top:-200px;width:400px;height:400px;border-radius:50%;border:2px solid rgba(226,6,19,.5);animation:rip 4.5s ease-out infinite;opacity:0}
+.ripples i:nth-child(2){animation-delay:1.5s;border-color:rgba(56,189,248,.45)}.ripples i:nth-child(3){animation-delay:3s;border-color:rgba(74,222,128,.4)}
+@keyframes rip{from{opacity:.8;transform:scale(.4)}to{opacity:0;transform:scale(4)}}
+.byeshield{width:200px;height:200px;position:relative;transform-style:preserve-3d}
+.byeshield img{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(226,6,19,.7));animation:spinY 8s ease-in-out infinite}
+@keyframes spinY{0%,100%{transform:rotateY(-20deg)}50%{transform:rotateY(20deg)}}
+.slide.on .byeshield{animation:shIn 1.4s cubic-bezier(.2,.8,.2,1) both}
+.thx{font:800 210px/1 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-4px;margin-top:26px;perspective:900px}
+.thx span{display:inline-block;opacity:0}
+.slide.on .thx span{animation:pop .9s cubic-bezier(.2,.8,.2,1) both,wave 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * 90ms + 500ms),calc(var(--i) * 120ms + 1.6s)}
+@keyframes pop{from{opacity:0;transform:translateY(90px) rotateX(90deg) scale(.6);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes wave{0%,100%{translate:0 0;text-shadow:0 0 0 transparent}40%{translate:0 -16px;color:#fff;text-shadow:0 0 40px rgba(226,6,19,.8)}}
+.byesub{font:600 40px/1.3 'Sora',sans-serif;color:#EEF3FA;margin-top:22px}
+.byename{font-size:30px;margin-top:14px}
+.qs{display:inline-flex;align-items:center;gap:14px;margin-top:40px;font:500 30px 'JetBrains Mono',monospace;color:#4ADE80;border:2px solid #2F8F5B;border-radius:999px;padding:12px 30px;box-shadow:0 0 30px rgba(74,222,128,.25);animation:bob 4s ease-in-out infinite}
+.qs i{width:14px;height:14px;border-radius:50%;background:#4ADE80;box-shadow:0 0 14px #4ADE80;animation:blink 1.2s steps(1) infinite}
+
+/* nav */
+.nav{position:fixed;bottom:18px;right:18px;display:flex;gap:10px;z-index:9;opacity:.25;transition:opacity .3s}
+.nav:hover,.nav:focus-within{opacity:1}
+.nav button{width:46px;height:46px;border-radius:12px;border:1px solid #24406A;background:#0F2240;color:#EEF3FA;font:600 20px 'Sora',sans-serif;cursor:pointer}
+.nav button:focus-visible{outline:2px solid #38BDF8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="view">
+<div id="stage" data-k="0">
+  <canvas id="net" width="1920" height="1080"></canvas>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="floorbox"><div class="floor"></div></div>
+  <div class="scan"></div>
+  <div class="hdr"><p class="crumb"><span id="crumb"></span><b></b></p>
+    <div class="right"><div class="prog"><div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div></div><p class="count"><em id="cn">01</em> / 10</p></div></div>
+
+  <!-- 1 portada -->
+  <section class="slide" data-crumb="Unilibre / ingeniería de sistemas" data-c="#E20613" data-q="0">
+    <div class="hero">
+      <div class="shieldwrap">
+        <div class="halo"></div>
+        <div class="gyro">
+          <div class="ring r2"></div>
+          <div class="ring r1"><i></i></div>
+          <div class="ring r3"><i></i></div>
+          <div class="shield"><img src="escudo.png" alt="Escudo de la Universidad Libre"><div class="shine"></div></div>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="htext">
+        <p class="tag in" style="--d:3">&lt;Ingeniería de Sistemas · Unilibre /&gt;</p>
+        <h1 class="h1 split" style="--b:700ms">Formar ingenieros para un mundo que cambia</h1>
+        <p class="sub in" style="--d:9">La mirada desde el aula: competencias, inteligencia artificial y trabajo conjunto con las organizaciones.</p>
+        <p class="who in" style="--d:11"><i></i>Programa de Ingeniería de Sistemas</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 desde donde -->
+  <section class="slide" data-crumb="Unilibre / 00 · desde dónde hablamos" data-c="#E20613" data-q="0">
+    <h2 class="title split">Desde dónde hablamos</h2><div class="uline"></div>
+    <p class="quote split" style="--b:600ms">Cada semestre vemos llegar a jóvenes con ganas, con dudas y con un celular lleno de IA.<span class="caret"></span></p>
+    <div class="chips">
+      <div class="in" style="--d:9"><div class="chip" style="--k:#38BDF8;--d:0"><i></i><b>01</b>Competencias</div></div>
+      <div class="in" style="--d:10"><div class="chip" style="--k:#FBBF24;--d:1"><i></i><b>02</b>Inteligencia artificial</div></div>
+      <div class="in" style="--d:11"><div class="chip" style="--k:#4ADE80;--d:2"><i></i><b>03</b>Trabajo conjunto</div></div>
+    </div>
+    <p class="cap">La universidad forma personas que van a trabajar treinta años en un campo que cambia cada dos. Por eso estas tres preguntas nos tocan de cerca.</p>
+  </section>
+
+  <!-- 3 bases -->
+  <section class="slide" data-crumb="Unilibre / 01 · competencias técnicas" data-c="#38BDF8" data-q="1">
+    <p class="eyebrow in">Pregunta 1 · ¿Qué competencias necesita hoy un ingeniero de sistemas recién egresado?</p>
+    <h2 class="title split">Las bases que no pasan de moda</h2><div class="uline"></div>
+    <div class="grid c3">
+      <div class="in" style="--d:2"><div class="card tilt" style="--d:0"><div class="ch"><span class="ic" data-i="code"></span><h3>Lógica y algoritmos</h3></div><p>Pensar paso a paso antes de escribir una sola línea.</p></div></div>
+      <div class="in" style="--d:3"><div class="card tilt" style="--d:1"><div class="ch"><span class="ic" data-i="term"></span><h3>Programación</h3></div><p>Escribir, leer y corregir código propio y ajeno.</p></div></div>
+      <div class="in" style="--d:4"><div class="card tilt" style="--d:2"><div class="ch"><span class="ic" data-i="db"></span><h3>Bases de datos</h3></div><p>Modelar la información y consultarla con SQL.</p></div></div>
+      <div class="in" style="--d:5"><div class="card tilt" style="--d:3"><div class="ch"><span class="ic" data-i="layers"></span><h3>Ingeniería de software</h3></div><p>Requisitos, patrones de diseño, pruebas y Git.</p></div></div>
+      <div class="in" style="--d:6"><div class="card tilt" style="--d:4"><div class="ch"><span class="ic" data-i="lock"></span><h3>Redes y seguridad</h3></div><p>Entender cómo viajan los datos y cómo se protegen.</p></div></div>
+      <div class="in" style="--d:7"><div class="card tilt hot" style="--d:5"><div class="ch"><span class="ic" data-i="zap"></span><h3>Uso crítico de la IA</h3></div><p>Saber cuándo usarla y cómo revisar lo que entrega.</p></div></div>
+    </div>
+    <p class="cap">Aunque la IA escriba código, alguien tiene que saber si ese código está bien. Por eso insistimos en la lógica desde el primer semestre.</p>
+  </section>
+
+  <!-- 4 humano -->
+  <section class="slide" data-crumb="Unilibre / 01 · competencias humanas" data-c="#38BDF8" data-q="1">
+    <p class="eyebrow in">Pregunta 1 · ¿Qué competencias necesita hoy un ingeniero de sistemas recién egresado?</p>
+    <h2 class="title split">Lo humano, que es lo que más nos piden</h2><div class="uline"></div>
+    <div class="grid c2">
+      <div class="in" style="--d:2"><div class="card tilt" style="--d:0"><div class="ch"><span class="ic" data-i="users"></span><h3>Trabajo en equipo</h3></div><p>Acordar, repartir y cumplir con lo que se le prometió al grupo.</p></div></div>
+      <div class="in" style="--d:3"><div class="card tilt" style="--d:1"><div class="ch"><span class="ic" data-i="shield"></span><h3>Responsabilidad con los datos</h3></div><p>Cuidar la información de las personas como si fuera propia.</p></div></div>
+      <div class="in" style="--d:4"><div class="card tilt" style="--d:2"><div class="ch"><span class="ic" data-i="book"></span><h3>Aprender por cuenta propia</h3></div><p>Buscar, probar y actualizarse sin esperar a que se lo pidan.</p></div></div>
+      <div class="in" style="--d:5"><div class="card tilt hot" style="--d:3"><div class="ch"><span class="ic" data-i="search"></span><h3>Pensamiento crítico</h3></div><p>Preguntar por qué, comparar opciones y no tragar entero.</p></div></div>
+    </div>
+    <p class="cap">Las empresas nos dicen que lo técnico se aprende rápido. Lo que más cuesta es aceptar una corrección, cumplir lo acordado y adaptarse cuando el proyecto cambia.</p>
+  </section>
+
+  <!-- 5 comunicar -->
+  <section class="slide" data-crumb="Unilibre / 01 · comunicar y escribir" data-c="#38BDF8" data-q="1">
+    <p class="eyebrow in">Pregunta 1 · ¿Qué competencias necesita hoy un ingeniero de sistemas recién egresado?</p>
+    <h2 class="title split">Comunicar y escribir bien</h2><div class="uline"></div>
+    <div class="grid c2">
+      <div class="in" style="--d:2"><div class="card tilt hot" style="--d:0"><div class="ch"><span class="ic" data-i="chat"></span><h3>Comunicación oral</h3><div class="eq"><span></span><span></span><span></span><span></span><span></span></div></div>
+        <ul><li style="--l:0">Explicar una idea técnica a quien no es ingeniero</li><li style="--l:1">Sustentar una propuesta con seguridad</li><li style="--l:2">Escuchar al usuario antes de construir</li></ul></div></div>
+      <div class="in" style="--d:3"><div class="card tilt hot" style="--d:1"><div class="ch"><span class="ic" data-i="pen"></span><h3>Comunicación escrita</h3><span class="typing" data-type="requisito.md"></span></div>
+        <ul><li style="--l:1">Redactar requisitos e historias de usuario claras</li><li style="--l:2">Documentar el código</li><li style="--l:3">Escribir informes y correos profesionales</li><li style="--l:4">Producir textos académicos</li></ul></div></div>
+    </div>
+    <p class="callout in" style="--d:10">Con la IA redactando por ellos, necesitan leer con criterio, corregir y darle su propia voz a un texto.</p>
+    <p class="cap">Un ingeniero escribe todo el día: requisitos, actas, informes y comentarios en el código. Un requisito mal escrito termina en un software mal hecho.</p>
+  </section>
+
+  <!-- 6 IA -->
+  <section class="slide" data-crumb="Unilibre / 02 · inteligencia artificial" data-c="#FBBF24" data-q="2">
+    <p class="eyebrow in">Pregunta 2 · ¿Cómo está cambiando la IA los perfiles, los procesos y las formas de trabajo?</p>
+    <h2 class="title split">Lo que estamos viendo</h2><div class="uline"></div>
+    <div class="rows">
+      <div class="in" style="--d:2"><div class="row" style="--d:0"><p class="rl">Perfiles</p><p class="old"><span>Escribir todo el código</span></p><div class="chev"></div><p class="new">Diseñar, revisar y tomar decisiones</p></div></div>
+      <div class="in" style="--d:4"><div class="row" style="--d:1"><p class="rl">Procesos</p><p class="old"><span>Tareas repetitivas a mano</span></p><div class="chev"></div><p class="new">Se automatizan y queda tiempo para pensar el problema</p></div></div>
+      <div class="in" style="--d:6"><div class="row" style="--d:2"><p class="rl">Formas de trabajo</p><p class="old"><span>Trabajar solo frente al código</span></p><div class="chev"></div><p class="new">Trabajo en pareja con la IA, revisando todo con cuidado</p></div></div>
+    </div>
+    <p class="cap">En clase ya lo vivimos: hay estudiantes que entregan un programa que funciona y no saben explicar por qué funciona. Ese es nuestro reto.</p>
+  </section>
+
+  <!-- 7 rol -->
+  <section class="slide" data-crumb="Unilibre / 02 · nuestro rol" data-c="#FBBF24" data-q="2">
+    <p class="eyebrow in">Pregunta 2 · ¿Cómo está cambiando la IA los perfiles, los procesos y las formas de trabajo?</p>
+    <h2 class="title split">Nuestro rol como docentes y como universidad</h2><div class="uline"></div>
+    <p class="lead in" style="--d:4">Enseñar a usar la IA <span>con criterio</span>, sin prohibirla y sin depender de ella.</p>
+    <div class="grid c4">
+      <div class="in flip" style="--d:6"><div class="card tilt" style="--d:0"><span class="ic" data-i="check"></span><h3 style="margin-top:18px">Evaluar el proceso</h3><p>Pesan más la sustentación y los commits que el resultado final.</p></div></div>
+      <div class="in flip" style="--d:7"><div class="card tilt" style="--d:1"><span class="ic" data-i="search"></span><h3 style="margin-top:18px">Preguntar y dudar</h3><p>Enseñar a pedirle bien a la IA y a revisar lo que responde.</p></div></div>
+      <div class="in flip" style="--d:8"><div class="card tilt" style="--d:2"><span class="ic" data-i="shield"></span><h3 style="margin-top:18px">Ética y datos</h3><p>Hablar de sesgos y del cuidado de la información.</p></div></div>
+      <div class="in flip" style="--d:9"><div class="card tilt hot" style="--d:3"><span class="ic" data-i="cap"></span><h3 style="margin-top:18px">Docentes que aprenden</h3><p>Nos formamos en IA y en pedagogía digital.</p></div></div>
+    </div>
+    <p class="cap">Los docentes también estamos aprendiendo. Nos formamos en IA y en pedagogía digital para acompañar mejor a nuestros estudiantes.</p>
+  </section>
+
+  <!-- 8 puentes -->
+  <section class="slide" data-crumb="Unilibre / 03 · trabajo conjunto" data-c="#4ADE80" data-q="3" data-steps="4">
+    <p class="eyebrow in">Pregunta 3 · ¿Cómo pueden trabajar juntas la universidad y las organizaciones?</p>
+    <h2 class="title split">Puentes entre el aula y el mundo real</h2><div class="uline"></div>
+    <div class="map" id="map">
+      <svg class="lines" viewBox="0 0 1664 470" aria-hidden="true">
+        <path id="p0" d="M592 200 C540 200 560 100 500 100"/>
+        <path id="p1" d="M1072 200 C1124 200 1104 100 1164 100"/>
+        <path id="p2" d="M592 270 C540 270 560 370 500 370"/>
+        <path id="p3" d="M1072 270 C1124 270 1104 370 1164 370"/>
+        <circle r="6"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p0"/></animateMotion></circle>
+        <circle r="6"><animateMotion dur="2.2s" begin="-.6s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+        <circle r="6"><animateMotion dur="2.2s" begin="-1.2s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+        <circle r="6"><animateMotion dur="2.2s" begin="-1.7s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+      </svg>
+      <div class="hub in" style="--d:2"><img src="escudo.png" alt=""><p>Ingeniería<br>de Sistemas</p></div>
+      <div class="node in" style="left:0;top:0;--d:4"><div class="card" style="--d:0"><div class="ch"><span class="ic" data-i="users"></span><h3>Prácticas</h3></div><p>Con un tutor en la empresa y otro en la universidad que se hablen entre sí.</p></div></div>
+      <div class="node in" style="left:1164px;top:0;--d:5"><div class="card" style="--d:1"><div class="ch"><span class="ic" data-i="tool"></span><h3>Proyectos aplicados</h3></div><p>La organización trae un problema real y los estudiantes lo resuelven.</p></div></div>
+      <div class="node in" style="left:0;top:270px;--d:6"><div class="card" style="--d:2"><div class="ch"><span class="ic" data-i="cap"></span><h3>Formación continua</h3></div><p>Cursos y diplomados en IA, datos y nube para estudiantes.</p></div></div>
+      <div class="node in" style="left:1164px;top:270px;--d:7"><div class="card" style="--d:3"><div class="ch"><span class="ic" data-i="bulb"></span><h3>Investigación</h3></div><p>Semilleros y grupos trabajando sobre necesidades reales.</p></div></div>
+    </div>
+    <p class="cap">El estudiante aprende más cuando sabe que su trabajo le sirve a alguien. Y la organización conoce el talento antes de contratarlo.</p>
+  </section>
+
+  <!-- 9 cierre -->
+  <section class="slide" data-crumb="Unilibre / cierre" data-c="#E20613" data-q="4">
+    <h2 class="close split">Formamos personas, no solo programadores</h2>
+    <p class="thanks in" style="--d:8">Sigamos construyendo juntos, universidad y organizaciones.</p>
+    <div class="logo in" style="--d:10"><img src="logo-unilibre.png" alt="Logo de la Universidad Libre"></div>
+    <canvas id="orb" width="660" height="660"></canvas>
+    <p class="cap">La universidad sola no alcanza a ver todo lo que pasa afuera, y las organizaciones solas no alcanzan a formar a las personas que necesitan.</p>
+  </section>
+
+  <!-- 10 gracias -->
+  <section class="slide" data-crumb="Unilibre / gracias" data-c="#E20613" data-q="4">
+    <div class="ripples"><i></i><i></i><i></i></div>
+    <div class="bye">
+      <div class="byeshield"><img src="escudo.png" alt="Escudo de la Universidad Libre"></div>
+      <h2 class="thx" aria-label="¡Gracias!">¡Gracias!</h2>
+      <p class="byesub in" style="--d:9">Por su tiempo, su escucha y las ganas de construir juntos.</p>
+      <p class="byename in" style="--d:10">Marcela Cifuentes · Programa de Ingeniería de Sistemas · Universidad Libre</p>
+      <p class="qs in" style="--d:12"><i></i>¿Preguntas?</p>
+    </div>
+  </section>
+</div>
+</div>
+<div class="nav"><button id="prev" aria-label="Diapositiva anterior">‹</button><button id="next" aria-label="Siguiente">›</button><button id="fs" aria-label="Pantalla completa">⛶</button></div>
+
+<script>
+{
+const IC={code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+term:'<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+check:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/>',
+cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'};
+document.querySelectorAll('.ic').forEach(e=>{e.innerHTML='<svg viewBox="0 0 24 24">'+(IC[e.dataset.i]||'')+'</svg>'});
+document.querySelectorAll('.chev').forEach(e=>{e.innerHTML='<svg viewBox="0 0 24 24"><polyline points="9 5 16 12 9 19"/></svg>'.repeat(3)});
+document.querySelectorAll('.split').forEach(el=>{
+  const caret=el.querySelector('.caret');if(caret)caret.remove();
+  const words=el.textContent.trim().split(/\s+/);
+  el.innerHTML=words.map((w,i)=>'<span class="w"><span style="--w:'+i+'">'+w+'</span></span>').join(' ');
+  if(caret)el.appendChild(caret);
+});
+document.querySelectorAll('.thx').forEach(el=>{el.innerHTML=[...el.textContent].map((c,i)=>'<span aria-hidden="true" style="--i:'+i+'">'+c+'</span>').join('')});
+document.querySelectorAll('.cap').forEach(el=>{
+  el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>'<span class="cw">'+w+'</span>').join(' ');
+});
+
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+const crumbEl=document.getElementById('crumb'),cn=document.getElementById('cn'),segs=[...document.querySelectorAll('.seg')];
+let cur=-1,step=0,timers=[];
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+') translate(-50%,-50%)';}
+addEventListener('resize',fit);fit();
+function clearT(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];}
+function typeCrumb(t){crumbEl.textContent='';let i=0;const iv=setInterval(()=>{crumbEl.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(iv)},28);timers.push(iv);}
+function capWords(sl){const ws=[...sl.querySelectorAll('.cw')];ws.forEach(w=>w.classList.remove('lit'));ws.forEach((w,i)=>timers.push(setTimeout(()=>w.classList.add('lit'),1300+i*70)));}
+function typing(sl){sl.querySelectorAll('.typing').forEach(e=>{const t=e.dataset.type;e.textContent='';let i=0;const iv=setInterval(()=>{e.textContent=t.slice(0,++i);if(i>=t.length){i=0;}},260);timers.push(iv);});}
+function setStep(){const map=document.getElementById('map');if(!map)return;const nodes=[...map.querySelectorAll('.node')],paths=[...map.querySelectorAll('.lines path')];
+  const on=slides[cur]===map.closest('.slide');map.classList.toggle('focus',on&&step>0);
+  nodes.forEach((n,i)=>{n.classList.toggle('cur',on&&i===step-1);n.classList.toggle('seen',on&&i<step-1);});
+  paths.forEach((p,i)=>p.classList.toggle('hl',on&&i===step-1));}
+function go(n){
+  if(n<0||n>=slides.length||n===cur)return;
+  clearT();
+  const old=slides[cur];if(old){old.classList.remove('on');old.classList.add('out');setTimeout(()=>old.classList.remove('out'),700);}
+  cur=n;step=0;const sl=slides[n];
+  void sl.offsetWidth;sl.classList.add('on');
+  stage.dataset.k=n;stage.style.setProperty('--c',sl.dataset.c);
+  const q=+sl.dataset.q;segs.forEach((s,i)=>{s.classList.toggle('done',q>i+1);s.classList.toggle('act',q===i+1);});
+  cn.textContent=String(n+1).padStart(2,'0');
+  typeCrumb(sl.dataset.crumb);capWords(sl);typing(sl);setStep();
+  try{history.replaceState(null,'','#slide-'+(n+1))}catch(e){}
+}
+function next(){const sl=slides[cur],max=+(sl.dataset.steps||0);if(step<max){step++;setStep();}else go(cur+1);}
+function prev(){if(step>0){step--;setStep();}else go(cur-1);}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')full();
+});
+stage.addEventListener('click',next);
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+document.getElementById('fs').onclick=full;
+let tx=0;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){d<0?next():prev()}},{passive:true});
+
+/* tilt 3D en tarjetas */
+document.querySelectorAll('.tilt').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg)';});
+  c.addEventListener('mouseleave',()=>{c.style.transform='';});
+});
+
+/* red de partículas de fondo */
+const cv=document.getElementById('net'),cx=cv.getContext('2d');
+const P=Array.from({length:80},()=>({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.6}));
+function hexA(h,a){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+function net(){cx.clearRect(0,0,1920,1080);const c=getComputedStyle(stage).getPropertyValue('--c').trim()||'#38BDF8';
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1920)p.vx*=-1;if(p.y<0||p.y>1080)p.vy*=-1;}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<190){cx.strokeStyle=hexA(c,.22*(1-d/190));cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}}
+  for(const p of P){cx.fillStyle='rgba(200,230,255,.7)';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();}
+  requestAnimationFrame(net);}
+requestAnimationFrame(net);
+
+/* esfera 3D de cierre */
+const oc=document.getElementById('orb'),ox=oc.getContext('2d'),W=660,H=660,R=230;
+const N=170,S=[],g=Math.PI*(3-Math.sqrt(5));
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=g*i;S.push([Math.cos(t)*r,y,Math.sin(t)*r]);}
+const L=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=S[i],b=S[j];if((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2<.07)L.push([i,j]);}
+function rot(p,ay,ax){const c1=Math.cos(ay),s1=Math.sin(ay),X=p[0]*c1+p[2]*s1,Z=-p[0]*s1+p[2]*c1,c2=Math.cos(ax),s2=Math.sin(ax);return[X,p[1]*c2-Z*s2,p[1]*s2+Z*c2];}
+function pr(q){const f=2.8/(2.8+q[2]);return[W/2+q[0]*R*f,H/2+q[1]*R*f,f,q[2]];}
+function orb(ms){const t=ms/1000;ox.clearRect(0,0,W,H);
+  if(cur===8){const ay=t*.18,ax=-.38+Math.sin(t*.12)*.08;
+  const gr=ox.createRadialGradient(W/2,H/2,R*.1,W/2,H/2,R*1.5);gr.addColorStop(0,'rgba(56,189,248,.18)');gr.addColorStop(1,'rgba(56,189,248,0)');ox.fillStyle=gr;ox.fillRect(0,0,W,H);
+  const Q=S.map(p=>pr(rot(p,ay,ax)));
+  for(const[i,j]of L){const a=Q[i],b=Q[j],z=(a[3]+b[3])/2;ox.strokeStyle='rgba(56,189,248,'+(.06+.36*(1-(z+1)/2))+')';ox.lineWidth=1.2;ox.beginPath();ox.moveTo(a[0],a[1]);ox.lineTo(b[0],b[1]);ox.stroke();}
+  for(let k=0;k<2;k++){ox.beginPath();for(let s=0;s<=96;s++){const an=s/96*Math.PI*2;let p=[Math.cos(an)*1.34,0,Math.sin(an)*1.34];p=rot(rot(p,0,k?.95:-.55),ay*(k?-.7:.9),ax);const q=pr(p);s?ox.lineTo(q[0],q[1]):ox.moveTo(q[0],q[1]);}ox.strokeStyle=k?'rgba(74,222,128,.5)':'rgba(251,191,36,.45)';ox.lineWidth=2;ox.stroke();}
+  Q.map((q,i)=>[q,i]).sort((a,b)=>b[0][3]-a[0][3]).forEach(([q,i])=>{const d=1-(q[3]+1)/2,big=i%9===0;ox.fillStyle=big?'rgba(226,6,19,'+(.4+.6*d)+')':'rgba(191,230,255,'+(.2+.8*d)+')';ox.beginPath();ox.arc(q[0],q[1],(big?4:2.2)*q[2]*1.15,0,7);ox.fill();});}
+  requestAnimationFrame(orb);}
+requestAnimationFrame(orb);
+
+const h=/^#slide-(\d+)$/.exec(location.hash);go(h?Math.min(Math.max(+h[1]-1,0),slides.length-1):0);
+}
+</script>
+</body>
+</html>
