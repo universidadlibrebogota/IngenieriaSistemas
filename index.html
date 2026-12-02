@@ -429,7 +429,6 @@ function go(n){
   const q=+sl.dataset.q;segs.forEach((s,i)=>{s.classList.toggle('done',q>i+1);s.classList.toggle('act',q===i+1);});
   cn.textContent=String(n+1).padStart(2,'0');
   typeCrumb(sl.dataset.crumb);capWords(sl);typing(sl);setStep();
-  try{history.replaceState(null,'','#slide-'+(n+1))}catch(e){}
 }
 function next(){const sl=slides[cur],max=+(sl.dataset.steps||0);if(step<max){step++;setStep();}else go(cur+1);}
 function prev(){if(step>0){step--;setStep();}else go(cur-1);}
@@ -480,7 +479,7 @@ function orb(ms){const t=ms/1000;ox.clearRect(0,0,W,H);
   requestAnimationFrame(orb);}
 requestAnimationFrame(orb);
 
-const h=/^#slide-(\d+)$/.exec(location.hash);go(h?Math.min(Math.max(+h[1]-1,0),slides.length-1):0);
+go(0);
 }
 </script>
 </body>
