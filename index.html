@@ -311,6 +311,15 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
 .nav button{width:46px;height:46px;border-radius:12px;border:1px solid #24406A;background:#0F2240;color:#EEF3FA;font:600 20px 'Sora',sans-serif;cursor:pointer}
 .nav button:focus-visible{outline:2px solid #38BDF8}
 
+/* calma: entra con movimiento y luego queda quieto */
+.card,.chip{animation:none}
+.card::before{display:none}
+.ic,.chip i{animation:none}
+.row::after,.scan{display:none}
+.glow{animation:none}
+#stage:not([data-k="0"]) .floor{animation:none}
+
+   
 </style>
 </head>
 <body>
