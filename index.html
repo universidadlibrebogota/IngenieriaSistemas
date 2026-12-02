@@ -94,7 +94,7 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
 
 /* cover */
 .hero{position:absolute;inset:0}
-.shieldwrap{position:absolute;left:150px;top:200px;width:660px;height:660px;transform-style:preserve-3d;perspective:1400px}
+.shieldwrap{position:absolute;left:120px;top:200px;width:660px;height:660px;transform-style:preserve-3d;perspective:1400px}
 .slide.on .shieldwrap{animation:shIn 1.6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes shIn{from{opacity:0;transform:scale(.4) rotateY(-140deg);filter:blur(18px)}to{opacity:1;transform:none;filter:none}}
 .halo{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(226,6,19,.55),rgba(56,189,248,.18) 45%,transparent 68%);filter:blur(30px);animation:halo 4s ease-in-out infinite}
@@ -102,9 +102,9 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
 .gyro{position:absolute;inset:0;transform-style:preserve-3d;animation:wob 9s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:rotateY(-14deg) rotateX(6deg)}50%{transform:rotateY(14deg) rotateX(-6deg)}}
 .ring{position:absolute;left:50%;top:50%;border-radius:50%;transform-style:preserve-3d}
-.r1{width:760px;height:760px;margin:-380px;border:3px solid rgba(56,189,248,.55);border-top-color:#7DD3FC;border-left-color:transparent;box-shadow:0 0 30px rgba(56,189,248,.35);animation:o1 11s linear infinite}
-.r2{width:860px;height:860px;margin:-430px;border:2px dashed rgba(251,191,36,.5);animation:o2 16s linear infinite}
-.r3{width:700px;height:700px;margin:-350px;border:3px solid rgba(74,222,128,.45);border-right-color:transparent;border-bottom-color:#86EFAC;animation:o3 13s linear infinite}
+.r1{width:760px;height:760px;margin:-380px;transform:rotateX(74deg);border:3px solid rgba(56,189,248,.55);border-top-color:#7DD3FC;border-left-color:transparent;box-shadow:0 0 30px rgba(56,189,248,.35);animation:o1 11s linear infinite}
+.r2{width:860px;height:860px;margin:-430px;transform:rotateY(72deg);border:2px dashed rgba(251,191,36,.5);animation:o2 16s linear infinite}
+.r3{width:700px;height:700px;margin:-350px;transform:rotateX(58deg) rotateY(-38deg);border:3px solid rgba(74,222,128,.45);border-right-color:transparent;border-bottom-color:#86EFAC;animation:o3 13s linear infinite}
 @keyframes o1{from{transform:rotateX(74deg) rotateZ(0)}to{transform:rotateX(74deg) rotateZ(360deg)}}
 @keyframes o2{from{transform:rotateY(72deg) rotateZ(0)}to{transform:rotateY(72deg) rotateZ(-360deg)}}
 @keyframes o3{from{transform:rotateX(58deg) rotateY(-38deg) rotateZ(0)}to{transform:rotateX(58deg) rotateY(-38deg) rotateZ(360deg)}}
@@ -114,13 +114,13 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
 @keyframes float{50%{translate:0 -18px}}
 .shield img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 34px rgba(226,6,19,.6)) drop-shadow(0 40px 50px rgba(0,0,0,.55));animation:glowp 4s ease-in-out infinite}
 @keyframes glowp{50%{filter:drop-shadow(0 0 60px rgba(226,6,19,.85)) drop-shadow(0 40px 50px rgba(0,0,0,.55))}}
-.shine{position:absolute;inset:0;-webkit-mask:url(escudo.png) center/contain no-repeat;mask:url(escudo.png) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%) no-repeat;background-size:300% 100%;animation:sweep 4.5s ease-in-out infinite 1.6s}
+.shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask:url(escudo.png) center/contain no-repeat;mask:url(escudo.png) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%) no-repeat;background-size:300% 100%;animation:sweep 4.5s ease-in-out infinite 1.6s}
 @keyframes sweep{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
 .base{position:absolute;left:50%;bottom:-70px;width:620px;height:120px;margin-left:-310px;border-radius:50%;background:radial-gradient(ellipse,rgba(56,189,248,.45),transparent 70%);filter:blur(8px);animation:halo 4s ease-in-out infinite}
-.htext{position:absolute;left:900px;top:205px;width:900px}
+.htext{position:absolute;left:1010px;top:215px;width:790px}
 .tag{display:inline-block;font:400 24px 'JetBrains Mono',monospace;color:#4ADE80;border:2px solid #2F8F5B;border-radius:999px;padding:8px 22px;box-shadow:0 0 22px rgba(74,222,128,.2)}
-.h1{font:800 84px/1.04 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-1.5px;margin-top:30px}
-.sub{font-size:32px;line-height:1.4;margin-top:28px;max-width:860px}
+.h1{font:800 78px/1.06 'Sora',sans-serif;color:#EEF3FA;letter-spacing:-1.5px;margin-top:30px}
+.sub{font-size:30px;line-height:1.4;margin-top:26px;max-width:790px}
 .who{display:inline-flex;align-items:center;gap:14px;margin-top:34px;font-size:26px;color:#EEF3FA;background:#0F2240;border:2px solid #24406A;border-radius:999px;padding:12px 28px}
 .who i{width:12px;height:12px;border-radius:50%;background:#E20613;box-shadow:0 0 12px #E20613;animation:blink 1.6s steps(1) infinite}
 
@@ -307,7 +307,7 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
 .nav:hover,.nav:focus-within{opacity:1}
 .nav button{width:46px;height:46px;border-radius:12px;border:1px solid #24406A;background:#0F2240;color:#EEF3FA;font:600 20px 'Sora',sans-serif;cursor:pointer}
 .nav button:focus-visible{outline:2px solid #38BDF8}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -491,7 +491,7 @@ html,body{height:100%;background:#040A16;overflow:hidden;color:#B9C8DC;font-fami
       <div class="byeshield"><img src="escudo.png" alt="Escudo de la Universidad Libre"></div>
       <h2 class="thx" aria-label="¡Gracias!">¡Gracias!</h2>
       <p class="byesub in" style="--d:9">Agradecemos su atención y su disposición para construir juntos.</p>
-      <p class="byename in" style="--d:10">Programa de Ingeniería de Sistemas · Universidad Libre</p>
+      <p class="byename in" style="--d:10">Marcela Cifuentes · Programa de Ingeniería de Sistemas · Universidad Libre</p>
       <p class="qs in" style="--d:12"><i></i>¿Preguntas?</p>
     </div>
   </section>
